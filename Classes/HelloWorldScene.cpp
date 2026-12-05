@@ -1,4 +1,4 @@
-/****************************************************************************
+﻿/****************************************************************************
  Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
  
  http://www.cocos2d-x.org
@@ -49,75 +49,70 @@ bool HelloWorld::init()
         return false;
     }
 
-    auto visibleSize = Director::getInstance()->getVisibleSize();
-    Vec2 origin = Director::getInstance()->getVisibleOrigin();
+    board_.reset();
+    
+    boardNode_ = Node::create();
+    this->addChild(boardNode_);
 
-    /////////////////////////////
-    // 2. add a menu item with "X" image, which is clicked to quit the program
-    //    you may modify it.
+    rebuildBoard();
 
-    // add a "close" icon to exit the progress. it's an autorelease object
-    auto closeItem = MenuItemImage::create(
-                                           "CloseNormal.png",
-                                           "CloseSelected.png",
-                                           CC_CALLBACK_1(HelloWorld::menuCloseCallback, this));
+    // ④ 注册键盘监听
+    auto listener = EventListenerKeyboard::create();
 
-    if (closeItem == nullptr ||
-        closeItem->getContentSize().width <= 0 ||
-        closeItem->getContentSize().height <= 0)
-    {
-        problemLoading("'CloseNormal.png' and 'CloseSelected.png'");
-    }
-    else
-    {
-        float x = origin.x + visibleSize.width - closeItem->getContentSize().width/2;
-        float y = origin.y + closeItem->getContentSize().height/2;
-        closeItem->setPosition(Vec2(x,y));
-    }
+    listener->onKeyPressed = [this](EventKeyboard::KeyCode code, Event* event) {
+        core::Direction dir;
+        bool ok = true;
 
-    // create menu, it's an autorelease object
-    auto menu = Menu::create(closeItem, NULL);
-    menu->setPosition(Vec2::ZERO);
-    this->addChild(menu, 1);
+        switch (code) {
+        case EventKeyboard::KeyCode::KEY_LEFT_ARROW:  dir = core::Direction::Left;  break;
+        case EventKeyboard::KeyCode::KEY_RIGHT_ARROW: dir = core::Direction::Right; break;
+        case EventKeyboard::KeyCode::KEY_UP_ARROW:    dir = core::Direction::Up;    break;
+        case EventKeyboard::KeyCode::KEY_DOWN_ARROW:  dir = core::Direction::Down;  break;
+        default: ok = false; break;
+        }
+        if (!ok) return;
 
-    /////////////////////////////
-    // 3. add your codes below...
+        int gained = 0;
+        if (board_.move(dir, gained)) {
+            rebuildBoard();
+        }
+        };
 
-    // add a label shows "Hello World"
-    // create and initialize a label
-
-    auto label = Label::createWithTTF("Hello World", "fonts/Marker Felt.ttf", 24);
-    if (label == nullptr)
-    {
-        problemLoading("'fonts/Marker Felt.ttf'");
-    }
-    else
-    {
-        // position the label on the center of the screen
-        label->setPosition(Vec2(origin.x + visibleSize.width/2,
-                                origin.y + visibleSize.height - label->getContentSize().height));
-
-        // add the label as a child to this layer
-        this->addChild(label, 1);
-    }
-
-    // add "HelloWorld" splash screen"
-    auto sprite = Sprite::create("HelloWorld.png");
-    if (sprite == nullptr)
-    {
-        problemLoading("'HelloWorld.png'");
-    }
-    else
-    {
-        // position the sprite on the center of the screen
-        sprite->setPosition(Vec2(visibleSize.width/2 + origin.x, visibleSize.height/2 + origin.y));
-
-        // add the sprite as a child to this layer
-        this->addChild(sprite, 0);
-    }
+    _eventDispatcher->addEventListenerWithSceneGraphPriority(listener, this);
+    
     return true;
 }
 
+void HelloWorld::rebuildBoard() {
+    boardNode_->removeAllChildren();
+
+    for (int r = 0; r < 4; ++r) {
+        for (int c = 0; c < 4; ++c) {
+            float x = 245 + c * 120;
+            float y = 90 + (3 - r) * 120;
+
+            // 底色格（所有格子都画）
+            auto bg = LayerColor::create(Color4B(205, 193, 180, 255), 110, 110);
+            bg->setPosition(Vec2(x, y));
+            boardNode_->addChild(bg);
+
+            int v = board_.at(r, c);
+            if (v == 0) continue;      // 空格子不画数字
+
+            // 有数字：叠一个亮色块
+            auto tile = LayerColor::create(Color4B(238, 228, 218, 255), 110, 110);
+            tile->setPosition(Vec2(x, y));
+            boardNode_->addChild(tile);
+
+            // 数字
+            auto num = Label::createWithSystemFont(std::to_string(v), "Arial", 40);
+            num->setPosition(Vec2(55, 55));
+            num->setColor(Color3B(119, 110, 101));
+            tile->addChild(num);
+        }
+    }
+
+}
 
 void HelloWorld::menuCloseCallback(Ref* pSender)
 {
