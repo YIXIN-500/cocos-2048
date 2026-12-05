@@ -54,6 +54,12 @@ bool HelloWorld::init()
     boardNode_ = Node::create();
     this->addChild(boardNode_);
 
+    scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 40);
+    scoreLabel_->setPosition(Vec2(480, 600));
+    scoreLabel_->setColor(Color3B(60, 50, 40));
+    this->addChild(scoreLabel_);
+
+
     rebuildBoard();
 
     // ④ 注册键盘监听
@@ -110,6 +116,11 @@ void HelloWorld::rebuildBoard() {
             num->setColor(Color3B(119, 110, 101));
             tile->addChild(num);
         }
+    }
+
+    if (scoreLabel_)
+    {
+        scoreLabel_->setString("SCORE: " + std::to_string(board_.score()));
     }
 
 }
