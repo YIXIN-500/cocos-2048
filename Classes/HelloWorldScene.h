@@ -1,4 +1,4 @@
-﻿/****************************************************************************
+/****************************************************************************
  Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
  
  http://www.cocos2d-x.org
@@ -44,6 +44,7 @@ public:
 private:
     core::Board board_;
     cocos2d::Node* boardNode_ = nullptr;
+    cocos2d::Label* scoreLabel_ = nullptr;
     void rebuildBoard();
 };
 
