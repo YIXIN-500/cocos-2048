@@ -1,4 +1,4 @@
-/****************************************************************************
+﻿/****************************************************************************
  Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
  
  http://www.cocos2d-x.org
@@ -26,6 +26,7 @@
 #define __HELLOWORLD_SCENE_H__
 
 #include "cocos2d.h"
+#include "Board.h"
 
 class HelloWorld : public cocos2d::Scene
 {
@@ -39,6 +40,11 @@ public:
     
     // implement the "static create()" method manually
     CREATE_FUNC(HelloWorld);
+
+private:
+    core::Board board_;
+    cocos2d::Node* boardNode_ = nullptr;
+    void rebuildBoard();
 };
 
 #endif // __HELLOWORLD_SCENE_H__
