@@ -40,39 +40,46 @@ void Board::reset() {
 // ============================================================
 
 bool Board::slideLine(int line[kSize], int& gained) {
-    int original[kSize];
-    for (int i = 0; i < kSize; ++i) original[i] = line[i];
-
-    // ---------- ① 压缩：把非 0 的挑出来，去掉中间的空格 ----------
-    int tmp[kSize] = {0, 0, 0, 0};
+    // ① 压缩：把非 0 的数挑出来，去掉中间的空格
+    int tmp[kSize] = { 0,0,0,0 };
     int n = 0;
-    for (int i = 0; i < kSize; ++i) {
-        if (line[i] != 0) {
-            tmp[n++] = line[i];
+    for (int i = 0; i < kSize; ++i)
+    {
+        if (line[i] != 0)
+        {
+            tmp[n] = line[i];
+            ++n;
         }
     }
-
-    // ---------- ② 合并：从左往右，相同就合成双倍 ----------
-    int out[kSize] = {0, 0, 0, 0};
+    // ② 合并：从左往右，相邻相同就合成双倍
+    int out[kSize] = { 0,0,0,0 };
     int m = 0;
-    for (int i = 0; i < n; ++i) {
-        if (i + 1 < n && tmp[i] == tmp[i + 1]) {
+    for (int i = 0; i < n; ++i)
+    {
+        if (i + 1 < n && tmp[i] == tmp[i + 1])
+        {
             int v = tmp[i] * 2;
-            out[m++] = v;
-            gained += v;        // 得分 = 新方块的数值
-            ++i;                // ★★★ 关键：跳过被吃掉的那个
-                                //     没有这一句，[2,2,2,2] 会变成 [8,0,0,0]
-        } else {
-            out[m++] = tmp[i];
+            out[m] = tmp[i] + tmp[i + 1];
+            m = m + 1;
+            gained += v;
+            i++;
+        }
+        else
+        {
+            out[m] = tmp[i];
+            m = m + 1;
         }
     }
-
-    // ---------- ③ 写回 + 判断是否有变化 ----------
+    // ③ 写回：把 out 写回 line，后面补 0
     bool changed = false;
-    for (int i = 0; i < kSize; ++i) {
-        if (line[i] != out[i]) changed = true;
+    for (int i = 0; i < kSize; ++i)
+    {
+        if (line[i] != out[i])
+            changed = true;
         line[i] = out[i];
+
     }
+
     return changed;
 }
 
