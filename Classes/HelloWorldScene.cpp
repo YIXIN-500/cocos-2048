@@ -49,23 +49,47 @@ bool HelloWorld::init()
         return false;
     }
 
-    board_.reset();
+    int test[4][4] = {
+    { 2, 4, 2, 4 },
+    { 4, 2, 4, 2 },
+    { 2, 4, 2, 4 },
+    { 4, 2, 4, 0 }      // 只剩一个空格
+    };
+    board_.loadCells(test);
     
     boardNode_ = Node::create();
     this->addChild(boardNode_);
 
+    //分数字段显示
     scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 40);
     scoreLabel_->setPosition(Vec2(480, 600));
     scoreLabel_->setColor(Color3B(60, 50, 40));
     this->addChild(scoreLabel_);
 
+    //游戏结束显示
+    gameOverLabel_ = Label::createWithSystemFont("GameOver\n R:restart", "Arial", 50);
+    gameOverLabel_->setPosition(Vec2(480, 320));
+    gameOverLabel_->setColor(Color3B(200, 60, 60));
+    gameOverLabel_->setVisible(false);              //控制是否显示
+    this->addChild(gameOverLabel_);
 
     rebuildBoard();
 
-    // ④ 注册键盘监听
-    auto listener = EventListenerKeyboard::create();
+    // 注册键盘监听
+    auto listener = EventListenerKeyboard::create();            //创建一个键盘监听器对象
 
+    //负责键盘按下后干什么
     listener->onKeyPressed = [this](EventKeyboard::KeyCode code, Event* event) {
+        //按下R重开
+        if (code == EventKeyboard::KeyCode::KEY_R)
+        {
+            board_.reset();
+            rebuildBoard();
+            gameOverLabel_->setVisible(false);
+            return;
+        }
+
+        //按建方向判定
         core::Direction dir;
         bool ok = true;
 
@@ -81,10 +105,14 @@ bool HelloWorld::init()
         int gained = 0;
         if (board_.move(dir, gained)) {
             rebuildBoard();
+            if (!board_.canMove()) {
+                gameOverLabel_->setVisible(true);
+            }
         }
         };
 
-    _eventDispatcher->addEventListenerWithSceneGraphPriority(listener, this);
+    _eventDispatcher->addEventListenerWithSceneGraphPriority(listener, this);   //把监听器交给场景的事件系统 
+
     
     return true;
 }
