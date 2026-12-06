@@ -102,6 +102,7 @@ bool HelloWorld::init()
         }
         if (!ok) return;
 
+        //判定是否还能移动
         int gained = 0;
         if (board_.move(dir, gained)) {
             rebuildBoard();
