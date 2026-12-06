@@ -57,7 +57,7 @@ bool HelloWorld::init()
 
     //分数字段显示
     scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 40);
-    scoreLabel_->setPosition(Vec2(480, 600));
+    scoreLabel_->setPosition(Vec2(280, 600));
     scoreLabel_->setColor(Color3B(60, 50, 40));
     this->addChild(scoreLabel_);
 
@@ -67,6 +67,13 @@ bool HelloWorld::init()
     gameOverLabel_->setColor(Color3B(200, 60, 60));
     gameOverLabel_->setVisible(false);              //控制是否显示
     this->addChild(gameOverLabel_);
+
+    //
+    infoLabel_ = Label::createWithSystemFont("", "Arial", 30);
+    infoLabel_->setPosition(Vec2(680, 600));
+    infoLabel_->setColor(Color3B(80, 70, 60));
+    this->addChild(infoLabel_);
+
 
     rebuildBoard();
 
@@ -78,8 +85,14 @@ bool HelloWorld::init()
         //按下R重开
         if (code == EventKeyboard::KeyCode::KEY_R)
         {
-            board_.reset();
-            rebuildBoard();
+            if (mode_ != 0) {
+                startChallenge(mode_);
+            }
+            else {
+                board_.reset();
+                rebuildBoard();
+            }
+
             gameOverLabel_->setVisible(false);
             return;
         }
@@ -93,7 +106,10 @@ bool HelloWorld::init()
             startChallenge(2);
             return;
         }
-
+        if (code == EventKeyboard::KeyCode::KEY_0) {
+            board_.reset();
+            return;
+        }
 
         //按建方向判定
         core::Direction dir;
@@ -111,10 +127,11 @@ bool HelloWorld::init()
         //判定是否还能移动
         int gained = 0;
         if (board_.move(dir, gained)) {
-            rebuildBoard();
-            if (!board_.canMove()) {
-                gameOverLabel_->setVisible(true);
+            if (mode_ != 0) {
+                --movesLeft_;
             }
+            rebuildBoard();
+            checkGameState();
         }
         };
 
@@ -157,6 +174,17 @@ void HelloWorld::rebuildBoard() {
     {
         scoreLabel_->setString("SCORE: " + std::to_string(board_.score()));
     }
+
+    if (infoLabel_) {
+        if (mode_ != 0) {
+            infoLabel_->setString("Game Object:" + std::to_string(target_) +
+                " Remaining steps:" + std::to_string(movesLeft_));
+            infoLabel_->setVisible(true);
+        }
+        else {
+            infoLabel_->setVisible(false);//经典模式不显示
+        }
+    }
 }
 
 void HelloWorld::startChallenge(int level)
@@ -192,6 +220,28 @@ void HelloWorld::startChallenge(int level)
     }
     gameOverLabel_->setVisible(false);   // 万一正显示着"游戏结束"，收起来
     rebuildBoard();
+}
+
+void HelloWorld::checkGameState() {
+    //挑战模式：判定输赢
+    if (mode_ != 0) {
+        if (board_.hasReached(target_)) {
+            gameOverLabel_->setString("You win!\n R:restart");
+            gameOverLabel_->setVisible(true);
+            return;
+        }
+        if (movesLeft_ <= 0 || !board_.canMove()) {
+            gameOverLabel_->setString("You lose\n R:restart");
+            gameOverLabel_->setVisible(true);
+        }
+        return;
+    }
+
+    //经典模式
+    if (!board_.canMove()) {
+        gameOverLabel_->setString("游戏结束\n按 R 重开");
+        gameOverLabel_->setVisible(true);
+    }
 }
 
 void HelloWorld::menuCloseCallback(Ref* pSender)
