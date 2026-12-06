@@ -40,7 +40,7 @@ void Board::reset() {
 // ============================================================
 
 bool Board::slideLine(int line[kSize], int& gained) {
-    // ① 压缩：把非 0 的数挑出来，去掉中间的空格
+    // 压缩：把非 0 的数挑出来，去掉中间的空格
     int tmp[kSize] = { 0, 0, 0, 0 };
     int n = 0;
     for (int i = 0; i < kSize; ++i)
@@ -52,7 +52,7 @@ bool Board::slideLine(int line[kSize], int& gained) {
         }
     }
 
-    // ② 合并：从左往右，相邻相同就合成双倍
+    // 合并：从左往右，相邻相同就合成双倍
     int out[kSize] = { 0, 0, 0, 0 };
     int m = 0;
     for (int i = 0; i < n; ++i)
@@ -72,7 +72,7 @@ bool Board::slideLine(int line[kSize], int& gained) {
         }
     }
 
-    // ③ 写回：把 out 写回 line，并判断有没有变化
+    // 写回：把 out 写回 line，并判断有没有变化
     bool changed = false;
     for (int i = 0; i < kSize; ++i)
     {
