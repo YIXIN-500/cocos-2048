@@ -43,10 +43,18 @@ public:
 
 private:
     core::Board board_;
-    cocos2d::Node* boardNode_ = nullptr;
-    cocos2d::Label* scoreLabel_ = nullptr;
-    cocos2d::Label* gameOverLabel_ = nullptr;
-    void rebuildBoard();
+    cocos2d::Node* boardNode_ = nullptr;                
+    cocos2d::Label* scoreLabel_ = nullptr;              
+    cocos2d::Label* gameOverLabel_ = nullptr;           
+
+    //挑战模式
+    int mode_ = 0;                          //0=经典，1=挑战1，2=挑战2
+    int movesLeft_ = 0;                     //剩余步数
+    int target_ = 0;                        //目标数字
+    cocos2d::Label* infoLabel_ = nullptr;   //“目标128 / 剩余步数 30 步”
+
+    void rebuildBoard();                    //创建格子
+    void startChallenge(int level);         //开始挑战模式
 };
 
 #endif // __HELLOWORLD_SCENE_H__
