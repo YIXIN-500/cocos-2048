@@ -45,7 +45,7 @@ private:
     core::Board board_;
     cocos2d::Node* boardNode_ = nullptr;                
     cocos2d::Label* scoreLabel_ = nullptr;              
-    cocos2d::Label* gameOverLabel_ = nullptr;           
+    cocos2d::Label* gameOverLabel_ = nullptr;    
 
     //挑战模式
     int mode_ = 0;                          //0=经典，1=挑战1，2=挑战2
@@ -55,6 +55,7 @@ private:
 
     void rebuildBoard();                    //创建格子
     void startChallenge(int level);         //开始挑战模式
+    void checkGameState();
 };
 
 #endif // __HELLOWORLD_SCENE_H__
