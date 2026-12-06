@@ -1,0 +1,13 @@
+; 让 Visual Studio 统一按 UTF-8 with BOM 保存源文件
+; 这样中文注释在 VS / GitHub Desktop / 编译器里都不会乱码
+root = true
+
+[*]
+charset = utf-8-bom
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{md,txt,json,yml,yaml}]
+indent_size = 2
