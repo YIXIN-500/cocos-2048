@@ -49,13 +49,8 @@ bool HelloWorld::init()
         return false;
     }
 
-    int test[4][4] = {
-    { 2, 4, 2, 4 },
-    { 4, 2, 4, 2 },
-    { 2, 4, 2, 4 },
-    { 4, 2, 4, 0 }      // 只剩一个空格
-    };
-    board_.loadCells(test);
+    
+    board_.reset();
     
     boardNode_ = Node::create();
     this->addChild(boardNode_);
@@ -88,6 +83,17 @@ bool HelloWorld::init()
             gameOverLabel_->setVisible(false);
             return;
         }
+
+        //模式选择
+        if (code == EventKeyboard::KeyCode::KEY_1) {
+            startChallenge(1);
+            return;
+        }
+        if (code == EventKeyboard::KeyCode::KEY_2) {
+            startChallenge(2);
+            return;
+        }
+
 
         //按建方向判定
         core::Direction dir;
@@ -151,7 +157,41 @@ void HelloWorld::rebuildBoard() {
     {
         scoreLabel_->setString("SCORE: " + std::to_string(board_.score()));
     }
+}
 
+void HelloWorld::startChallenge(int level)
+{
+    mode_ = level;
+
+    if (level == 1) {
+        int cells[4][4] = {
+           { 2, 4, 0, 0 },
+           { 0, 0, 0, 0 },
+           { 0, 0, 0, 0 },
+           { 0, 0, 0, 0 }
+        };
+        board_.loadCells(cells);
+        board_.loadScore(0);
+        board_.setSeed(1001);
+        target_ = 128;
+        movesLeft_ = 30;
+    }
+    else
+    {
+        int cells[4][4] = {
+            { 2, 2, 4, 4 },
+            { 2, 2, 4, 4 },
+            { 0, 0, 0, 0 },
+            { 0, 0, 0, 0 }
+        };
+        board_.loadCells(cells);
+        board_.loadScore(0);
+        board_.setSeed(2002);
+        target_ = 512;
+        movesLeft_ = 50;
+    }
+    gameOverLabel_->setVisible(false);   // 万一正显示着"游戏结束"，收起来
+    rebuildBoard();
 }
 
 void HelloWorld::menuCloseCallback(Ref* pSender)
