@@ -45,6 +45,7 @@ private:
     core::Board board_;
     cocos2d::Node* boardNode_ = nullptr;
     cocos2d::Label* scoreLabel_ = nullptr;
+    cocos2d::Label* gameOverLabel_ = nullptr;
     void rebuildBoard();
 };
 
