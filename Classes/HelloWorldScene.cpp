@@ -107,9 +107,17 @@ bool HelloWorld::init()
             return;
         }
         if (code == EventKeyboard::KeyCode::KEY_0) {
+            mode_ = 0;
+            gameover_ = false;
             board_.reset();
+            gameOverLabel_->setVisible(false);
+            rebuildBoard();
             return;
         }
+
+        //游戏结束，方向键不生效
+        if (gameover_)return;
+
 
         //按建方向判定
         core::Direction dir;
@@ -228,19 +236,22 @@ void HelloWorld::checkGameState() {
         if (board_.hasReached(target_)) {
             gameOverLabel_->setString("You win!\n R:restart");
             gameOverLabel_->setVisible(true);
+            gameover_ = true;
             return;
         }
         if (movesLeft_ <= 0 || !board_.canMove()) {
             gameOverLabel_->setString("You lose\n R:restart");
             gameOverLabel_->setVisible(true);
+            gameover_ = true;
         }
         return;
     }
 
     //经典模式
     if (!board_.canMove()) {
-        gameOverLabel_->setString("游戏结束\n按 R 重开");
+        gameOverLabel_->setString("GameOver\n R:restart");
         gameOverLabel_->setVisible(true);
+        gameover_ = true;
     }
 }
 
