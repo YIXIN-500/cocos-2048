@@ -56,6 +56,8 @@ private:
     void rebuildBoard();                    //创建格子
     void startChallenge(int level);         //开始挑战模式
     void checkGameState();
+
+    bool gameover_ = false;
 };
 
 #endif // __HELLOWORLD_SCENE_H__
