@@ -25,6 +25,7 @@
 #include "HelloWorldScene.h"
 #include "SimpleAudioEngine.h"
 #include "MainMenuScene.h"
+#include "SaveSystem.h"
 
 USING_NS_CC;
 
@@ -51,7 +52,16 @@ bool HelloWorld::init()
     }
 
     //随机棋盘生成
-    board_.reset();
+    //board_.reset();
+
+    int testCells[4][4] = {
+    { 2, 4, 0, 0 },
+    { 0, 0, 0, 0 },
+    { 0, 0, 0, 0 },
+    { 0, 0, 0, 0 }
+    };
+    core::SaveSystem::saveGame(testCells, 128, false);
+
 
     boardNode_ = Node::create();
     this->addChild(boardNode_);
