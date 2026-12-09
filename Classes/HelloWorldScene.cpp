@@ -54,13 +54,16 @@ bool HelloWorld::init()
     //随机棋盘生成
     //board_.reset();
 
-    int testCells[4][4] = {
-    { 2, 4, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 },
-    { 0, 0, 0, 0 }
+    int test[4][4] = {
+        { 2, 4, 2, 4 },
+        { 4, 2, 4, 2 },
+        { 2, 4, 2, 4 },
+        { 4, 2, 4, 0 }
     };
-    core::SaveSystem::saveGame(testCells, 128, false);
+    board_.loadCells(test);
+
+
+
 
 
     boardNode_ = Node::create();
@@ -268,8 +271,11 @@ void HelloWorld::checkGameState() {
     //经典模式
     if (!board_.canMove()) {
         gameover_ = true;
-        cocos2d::Director::getInstance()->replaceScene(ResultScene::createScene(board_.score(), board_.maxTile()));
-
+        core::SaveSystem::addScore(board_.score(), board_.maxTile());//  写排行榜
+        core::SaveSystem::deleteSave();                             // 删存档（对局已结束）
+        cocos2d::Director::getInstance()->replaceScene(
+            ResultScene::createScene(board_.score(), board_.maxTile())
+        );
     }
 }
 
