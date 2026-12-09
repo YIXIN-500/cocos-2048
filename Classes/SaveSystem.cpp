@@ -9,6 +9,7 @@
 #include <ctime>                        //记录时间
 #include <fstream>                      //文件读写
 #include <stdexcept>                    //异常
+#include <cstdio>
 
 USING_NS_CC;
 
@@ -43,7 +44,10 @@ namespace core {
             }
         }
     }
+
+    //==========================================================================================
     //存档
+    
     bool SaveSystem::saveGame(const int cells[4][4], int score, bool reached2048) {
         rapidjson::StringBuffer buffer;
         rapidjson::Writer<rapidjson::StringBuffer>w(buffer);
@@ -67,7 +71,7 @@ namespace core {
         w.EndObject();                                              //结束对象
 
         try {
-            writeFile(filePath(kScoreFile), buffer.GetString());
+            writeFile(filePath(kSaveFile), buffer.GetString());
             CCLOG("saved to: %s", filePath(kSaveFile).c_str());
             return true;
         }
@@ -123,4 +127,107 @@ namespace core {
         reached2048 = doc["reached2048"].GetBool();
         return true;
     }
+// ============================================================
+// 存档辅助
+// ============================================================
+
+bool SaveSystem::hasSave() {
+    return FileUtils::getInstance()->isFileExist(filePath(kSaveFile));
+}
+
+void SaveSystem::deleteSave() {
+    const std::string path = filePath(kSaveFile);
+    if (FileUtils::getInstance()->isFileExist(path)) {
+        std::remove(path.c_str());
+    }
+}
+
+// ============================================================
+// 排行榜
+// ============================================================
+
+std::vector<ScoreEntry> SaveSystem::loadScores() {
+    std::vector<ScoreEntry> result;
+
+    const std::string path = filePath(kScoreFile);
+    if (!FileUtils::getInstance()->isFileExist(path)) {
+        return result;
+    }
+
+    const std::string content = FileUtils::getInstance()->getStringFromFile(path);
+    if (content.empty()) {
+        return result;
+    }
+
+    rapidjson::Document doc;
+    doc.Parse(content.c_str());
+    if (doc.HasParseError() || !doc.IsArray()) {
+        CCLOG("SaveSystem: corrupted leaderboard file");
+        return result;
+    }
+
+    for (rapidjson::SizeType i = 0; i < doc.Size(); ++i) {
+        const rapidjson::Value& item = doc[i];
+        if (!item.IsObject()) continue;
+        if (!item.HasMember("score") || !item["score"].IsInt()) continue;
+        if (!item.HasMember("maxTile") || !item["maxTile"].IsInt()) continue;
+
+        ScoreEntry e;
+        e.score = item["score"].GetInt();
+        e.maxTile = item["maxTile"].GetInt();
+        if (item.HasMember("date") && item["date"].IsString()) {
+            e.date = item["date"].GetString();
+        }
+        result.push_back(e);
+    }
+
+    std::sort(result.begin(), result.end(),
+        [](const ScoreEntry& a, const ScoreEntry& b) {
+            return a.score > b.score;
+        });
+
+    if (result.size() > static_cast<size_t>(kMaxScores)) {
+        result.resize(kMaxScores);
+    }
+    return result;
+}
+
+void SaveSystem::addScore(int score, int maxTile) {
+    std::vector<ScoreEntry> list = loadScores();
+
+    ScoreEntry e;
+    e.score = score;
+    e.maxTile = maxTile;
+    e.date = today();
+    list.push_back(e);
+
+    std::sort(list.begin(), list.end(),
+        [](const ScoreEntry& a, const ScoreEntry& b) {
+            return a.score > b.score;
+        });
+
+    if (list.size() > static_cast<size_t>(kMaxScores)) {
+        list.resize(kMaxScores);
+    }
+
+    rapidjson::StringBuffer buffer;
+    rapidjson::Writer<rapidjson::StringBuffer> w(buffer);
+    w.StartArray();
+    for (const auto& item : list) {
+        w.StartObject();
+        w.Key("score");   w.Int(item.score);
+        w.Key("maxTile"); w.Int(item.maxTile);
+        w.Key("date");    w.String(item.date.c_str());
+        w.EndObject();
+    }
+    w.EndArray();
+
+    try {
+        writeFile(filePath(kScoreFile), buffer.GetString());
+    }
+    catch (const std::exception& e) {
+        CCLOG("SaveSystem::addScore failed: %s", e.what());
+    }
+}
+
 }
