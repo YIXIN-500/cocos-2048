@@ -6,8 +6,8 @@ namespace core {
 
 
     //排行榜的数据变量
-    struct ScoreEnty {
-        int scorre = 0;
+    struct ScoreEntry {
+        int score = 0;
         int maxTile = 0;
         std::string date;
     };
@@ -22,7 +22,7 @@ namespace core {
 
         //排行榜
         static void addScore(int score, int maxTile);
-        static std::vector<ScoreEnty> loadScores();
+        static std::vector<ScoreEntry> loadScores();
     
     };
 }
