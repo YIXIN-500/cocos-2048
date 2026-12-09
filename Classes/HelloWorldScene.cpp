@@ -24,6 +24,7 @@
 
 #include "HelloWorldScene.h"
 #include "SimpleAudioEngine.h"
+#include "MainMenuScene.h"
 
 USING_NS_CC;
 
@@ -49,9 +50,9 @@ bool HelloWorld::init()
         return false;
     }
 
-    
+    //随机棋盘生成
     board_.reset();
-    
+
     boardNode_ = Node::create();
     this->addChild(boardNode_);
 
@@ -113,6 +114,11 @@ bool HelloWorld::init()
             gameOverLabel_->setVisible(false);
             rebuildBoard();
             return;
+        }
+        if (code == EventKeyboard::KeyCode::KEY_ESCAPE) {
+            cocos2d::Director::getInstance()->replaceScene(
+                MainMenuScene::createScene()
+            );
         }
 
 
@@ -251,9 +257,9 @@ void HelloWorld::checkGameState() {
 
     //经典模式
     if (!board_.canMove()) {
-        gameOverLabel_->setString("GameOver\n R:restart");
-        gameOverLabel_->setVisible(true);
         gameover_ = true;
+        cocos2d::Director::getInstance()->replaceScene(ResultScene::createScene(board_.score(), board_.maxTile()));
+
     }
 }
 
