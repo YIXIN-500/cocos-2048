@@ -115,6 +115,8 @@ bool HelloWorld::init()
             return;
         }
 
+
+
         //游戏结束，方向键不生效
         if (gameover_)return;
 
