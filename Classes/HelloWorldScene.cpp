@@ -105,7 +105,7 @@ bool HelloWorld::init()
 
     //分数字段显示
     scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 40);
-    scoreLabel_->setPosition(Vec2(280, 600));
+    scoreLabel_->setPosition(Vec2(180, 600));
     scoreLabel_->setColor(Color3B(60, 50, 40));
     this->addChild(scoreLabel_);
 
@@ -116,12 +116,17 @@ bool HelloWorld::init()
     gameOverLabel_->setVisible(false);              //控制是否显示
     this->addChild(gameOverLabel_);
 
-    //
+    // 挑战模式信息栏（目标 / 剩余步数）
     infoLabel_ = Label::createWithSystemFont("", "Arial", 30);
-    infoLabel_->setPosition(Vec2(680, 600));
+    infoLabel_->setPosition(Vec2(700, 600));
     infoLabel_->setColor(Color3B(80, 70, 60));
     this->addChild(infoLabel_);
 
+    // 撤销提示
+    undoLabel_ = Label::createWithSystemFont("UNDO: 0", "Arial", 30);
+    undoLabel_->setPosition(Vec2(480, 600));
+    undoLabel_->setColor(Color3B(60, 50, 40));
+    this->addChild(undoLabel_);
 
     rebuildBoard();
 
@@ -167,20 +172,19 @@ bool HelloWorld::init()
                 MainMenuScene::createScene()
             );
         }
-        // === 临时调试：按 T 铺满所有数值，检查配色 ===
-        if (code == EventKeyboard::KeyCode::KEY_T) {
-            int test[4][4] = {
-                { 2,    4,    8,   16 },
-                { 32,   64,  128,  256 },
-                { 512, 1024, 2048, 4096 },
-                { 0,    0,    0,    0 }
-            };
-            board_.loadCells(test);
-            board_.loadScore(0);
-            rebuildBoard();
+        if (code == EventKeyboard::KeyCode::KEY_SPACE) {
+            int s = 0;
+            if (board_.undo(s)) {
+                int cells[4][4];
+                for (int r = 0; r < 4; ++r)
+                    for (int c = 0; c < 4; ++c)
+                        cells[r][c] = board_.at(r, c);
+                core::SaveSystem::saveGame(cells, board_.score(), false);
+
+                rebuildBoard();
+            }
             return;
         }
-        // === 调试结束 ===
 
 
         //游戏结束，方向键不生效
@@ -268,6 +272,10 @@ void HelloWorld::rebuildBoard() {
         else {
             infoLabel_->setVisible(false);//经典模式不显示
         }
+    }
+
+    if (undoLabel_) {
+        undoLabel_->setString("UNDO: " + std::to_string(board_.undoSteps()));
     }
 }
 
