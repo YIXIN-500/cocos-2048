@@ -30,6 +30,7 @@ private:
     int movesLeft_ = 0;                     //剩余步数
     int target_ = 0;                        //目标数字
     cocos2d::Label* infoLabel_ = nullptr;   //“目标128 / 剩余步数 30 步”
+    cocos2d::Label* undoLabel_ = nullptr;   //显示可撤销步数
 
     void rebuildBoard();                    //创建格子
     void startChallenge(int level);         //开始挑战模式
