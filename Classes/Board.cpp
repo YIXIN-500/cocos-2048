@@ -30,6 +30,7 @@ void Board::reset() {
 
     spawnTile();   // 规则书 2.1：开局生成两个
     spawnTile();
+    history_.clear();
 }
 
 // ============================================================
@@ -89,6 +90,15 @@ bool Board::slideLine(int line[kSize], int& gained) {
 // ============================================================
 
 bool Board::move(Direction dir, int& scoreGained) {
+    //记录快照
+    Snapshot snap;
+    for (int r = 0; r < kSize; ++r)
+    {
+        for (int c = 0; c < kSize; ++c) {
+            snap.cells[r][c] = cells_[r][c];
+        }
+        snap.score = score_;
+    }
     int gained = 0;
     bool any = false;
 
@@ -136,6 +146,12 @@ bool Board::move(Direction dir, int& scoreGained) {
     }
 
     if (any) {
+        // 有效移动才记入撤销栈
+        history_.push_back(snap);
+        if (history_.size() > static_cast<size_t>(kMaxHistory)) {
+            history_.erase(history_.begin());
+        }
+
         // 有效移动：加分 + 生成一个新方块
         score_ += gained;
         scoreGained = gained;
@@ -146,6 +162,22 @@ bool Board::move(Direction dir, int& scoreGained) {
     }
 
     return any;
+}
+
+bool Board::undo(int& outScore) {
+    if (history_.empty()) {
+        return false;
+    }
+    const Snapshot& s = history_.back();
+    for (int r = 0; r < kSize; ++r) {
+        for (int c = 0; c < kSize; ++c)
+            cells_[r][c] = s.cells[r][c];
+    }
+    score_ = s.score;
+
+    history_.pop_back();
+    outScore = score_;
+    return true;
 }
 
 // ============================================================
@@ -190,6 +222,7 @@ void Board::loadCells(const int src[kSize][kSize]) {
     for (int r = 0; r < kSize; ++r)
         for (int c = 0; c < kSize; ++c)
             cells_[r][c] = src[r][c];
+    history_.clear();
 }
 
 // ============================================================
