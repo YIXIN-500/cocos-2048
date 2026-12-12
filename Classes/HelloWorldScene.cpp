@@ -52,19 +52,20 @@ bool HelloWorld::init()
     }
 
     //随机棋盘生成
-    //board_.reset();
 
-    int test[4][4] = {
-        { 2, 4, 2, 4 },
-        { 4, 2, 4, 2 },
-        { 2, 4, 2, 4 },
-        { 4, 2, 4, 0 }
-    };
-    board_.loadCells(test);
+    int cells[4][4] = {};
+    int score = 0;
+    bool reached = false;
 
-
-
-
+    if (core::SaveSystem::loadGame(cells, score, reached)) {
+        // 有存档：恢复
+        board_.loadCells(cells);
+        board_.loadScore(score);
+    }
+    else {
+        // 没存档：新开一局
+        board_.reset();
+    }
 
     boardNode_ = Node::create();
     this->addChild(boardNode_);
@@ -158,6 +159,14 @@ bool HelloWorld::init()
         if (board_.move(dir, gained)) {
             if (mode_ != 0) {
                 --movesLeft_;
+            }
+
+            if (mode_ == 0) {
+                int cells[4][4];
+                for (int r = 0; r < 4; ++r)
+                    for (int c = 0; c < 4; ++c)
+                        cells[r][c] = board_.at(r, c);
+                core::SaveSystem::saveGame(cells, board_.score(), false);
             }
             rebuildBoard();
             checkGameState();
