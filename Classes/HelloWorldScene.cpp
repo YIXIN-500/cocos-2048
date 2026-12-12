@@ -29,6 +29,40 @@
 
 USING_NS_CC;
 
+namespace {
+    // 方块背景色（规则书 8.4）
+    cocos2d::Color4B tileColor(int v) {
+        switch (v) {
+        case 2:    return cocos2d::Color4B(238, 228, 218, 255);
+        case 4:    return cocos2d::Color4B(237, 224, 200, 255);
+        case 8:    return cocos2d::Color4B(242, 177, 121, 255);
+        case 16:   return cocos2d::Color4B(245, 149, 99, 255);
+        case 32:   return cocos2d::Color4B(246, 124, 95, 255);
+        case 64:   return cocos2d::Color4B(246, 94, 59, 255);
+        case 128:  return cocos2d::Color4B(237, 207, 114, 255);
+        case 256:  return cocos2d::Color4B(245, 170, 70, 255);
+        case 512:  return cocos2d::Color4B(238, 100, 75, 255);
+        case 1024: return cocos2d::Color4B(190, 90, 160, 255);
+        case 2048: return cocos2d::Color4B(95, 140, 220, 255);
+        default:   return cocos2d::Color4B(60, 58, 50, 255);
+        }
+    }
+
+    // 文字色：2 和 4 用深灰，其余白色
+    cocos2d::Color3B tileTextColor(int v) {
+        return (v <= 4) ? cocos2d::Color3B(119, 110, 101)
+            : cocos2d::Color3B(255, 255, 255);
+    }
+
+    // 字号：位数越多越小，防止超出格子
+    int tileFontSize(int v) {
+        if (v < 100)   return 44;
+        if (v < 1000)  return 38;
+        if (v < 10000) return 30;
+        return 24;
+    }
+}
+
 Scene* HelloWorld::createScene()
 {
     return HelloWorld::create();
@@ -52,7 +86,6 @@ bool HelloWorld::init()
     }
 
     //随机棋盘生成
-
     int cells[4][4] = {};
     int score = 0;
     bool reached = false;
@@ -134,7 +167,20 @@ bool HelloWorld::init()
                 MainMenuScene::createScene()
             );
         }
-
+        // === 临时调试：按 T 铺满所有数值，检查配色 ===
+        if (code == EventKeyboard::KeyCode::KEY_T) {
+            int test[4][4] = {
+                { 2,    4,    8,   16 },
+                { 32,   64,  128,  256 },
+                { 512, 1024, 2048, 4096 },
+                { 0,    0,    0,    0 }
+            };
+            board_.loadCells(test);
+            board_.loadScore(0);
+            rebuildBoard();
+            return;
+        }
+        // === 调试结束 ===
 
 
         //游戏结束，方向键不生效
@@ -195,13 +241,13 @@ void HelloWorld::rebuildBoard() {
             int v = board_.at(r, c);
             if (v == 0) continue;      // 空格子不画数字
 
-            // 有数字：叠一个亮色块
-            auto tile = LayerColor::create(Color4B(238, 228, 218, 255), 110, 110);
+            // 有数字：按数值取色
+            auto tile = LayerColor::create(tileColor(v), 110, 110);
             tile->setPosition(Vec2(x, y));
             boardNode_->addChild(tile);
 
-            // 数字
-            auto num = Label::createWithSystemFont(std::to_string(v), "Arial", 40);
+            // 数字：字号随位数变，颜色按底色选
+            auto num = Label::createWithSystemFont(std::to_string(v), "Arial", tileFontSize(v));
             num->setPosition(Vec2(55, 55));
             num->setColor(Color3B(119, 110, 101));
             tile->addChild(num);
@@ -225,9 +271,18 @@ void HelloWorld::rebuildBoard() {
     }
 }
 
+cocos2d::Scene* HelloWorld::createChallengeScene(int levelId) {
+    auto scence = HelloWorld::create();
+    if (scence) {
+        scence->startChallenge(levelId);
+    }
+    return scence;
+}
+
 void HelloWorld::startChallenge(int level)
 {
     mode_ = level;
+    gameover_ = false;
 
     if (level == 1) {
         int cells[4][4] = {
