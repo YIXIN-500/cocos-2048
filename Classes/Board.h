@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <cstdint>
 #include <random>
+#include <vector>
 
 namespace core {
 
@@ -11,6 +12,7 @@ enum class Direction { Up, Down, Left, Right };
 // 本类不依赖 cocos2d，可单独编译、单独测试
 class Board {
 public:
+    static constexpr int kMaxHistory = 3;
     static constexpr int kSize = 4;
 
     Board();
@@ -43,9 +45,20 @@ public:
     void loadCells(const int src[kSize][kSize]);
     void loadScore(int s) { score_ = s; }
 
+    bool undo(int& outScore);
+    int undoSteps()const {
+        return static_cast<int>(history_.size());
+    }
+
 private:
     void spawnTile();
     bool slideLine(int line[kSize], int& gained);   // 把一行向左滑动合并
+
+    struct Snapshot {
+        int cells[kSize][kSize];
+        int score;
+    };
+    std::vector<Snapshot> history_;
 
     int cells_[kSize][kSize] = {};
     int score_ = 0;
