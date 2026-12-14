@@ -357,15 +357,18 @@ void HelloWorld::checkGameState() {
     //挑战模式：判定输赢
     if (mode_ != 0) {
         if (board_.hasReached(target_)) {
-            gameOverLabel_->setString("You win!\n R:restart");
-            gameOverLabel_->setVisible(true);
             gameover_ = true;
+            cocos2d::Director::getInstance()->replaceScene(
+                ResultScene::createScene(board_.score(), board_.maxTile(), "Challenge Complete")
+            );
+            
             return;
         }
         if (movesLeft_ <= 0 || !board_.canMove()) {
-            gameOverLabel_->setString("You lose\n R:restart");
-            gameOverLabel_->setVisible(true);
             gameover_ = true;
+            cocos2d::Director::getInstance()->replaceScene(
+                ResultScene::createScene(board_.score(), board_.maxTile(),"Challenge Failed")
+            );
         }
         return;
     }
