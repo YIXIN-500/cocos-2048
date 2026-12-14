@@ -63,13 +63,16 @@ bool ChallengeSelectScene::init() {
             return false;
         }
 
-        auto item = cocos2d::MenuItemLabel::create(label);
+        auto item = cocos2d::MenuItemLabel::create(label, [director, levelId = level.id](cocos2d::Ref*) {
+            if (auto scene = HelloWorld::createChallengeScene(levelId)) {
+                director->replaceScene(scene);
+            }
+            });
 
         if (!item) {
             return false;
         }
 
-        item->setEnabled(false);
         menu->addChild(item);
     }
 

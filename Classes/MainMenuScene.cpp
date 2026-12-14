@@ -3,6 +3,7 @@
 #include "LeaderboardScene.h"
 #include "SaveSystem.h"
 #include "ChallengeSelectScene.h"
+#include "SettingsScene.h"
 
 cocos2d::Scene* MainMenuScene::createScene() {
     return MainMenuScene::create();
@@ -60,8 +61,11 @@ bool MainMenuScene::init() {
         }
         });
 
-    auto settings = cocos2d::MenuItemLabel::create(settingsLabel);
-
+    auto settings = cocos2d::MenuItemLabel::create(settingsLabel, [director](cocos2d::Ref*) {
+        if (auto scene = SettingsScene::createScene()) {
+            director->replaceScene(scene);
+        }
+        });
     auto quit = cocos2d::MenuItemLabel::create(quitLabel, [director](cocos2d::Ref*) {
         director->end();
         });
@@ -72,7 +76,6 @@ bool MainMenuScene::init() {
     }
 
     continueGame->setEnabled(core::SaveSystem::hasSave());
-    settings->setEnabled(false);
 
     auto menu = cocos2d::Menu::create(
         continueGame,
