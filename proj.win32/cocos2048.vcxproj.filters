@@ -36,6 +36,12 @@
     <ClCompile Include="..\Classes\SaveSystem.cpp">
       <Filter>src</Filter>
     </ClCompile>
+       <ClCompile Include="..\Classes\ChallengeSelectScene.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\SettingsScene.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="main.h">
@@ -60,6 +66,12 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\SaveSystem.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ChallengeSelectScene.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\SettingsScene.h">
       <Filter>src</Filter>
     </ClInclude>
   </ItemGroup>
