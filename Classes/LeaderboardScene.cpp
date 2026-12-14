@@ -1,28 +1,10 @@
 ﻿#include "LeaderboardScene.h"
 #include "MainMenuScene.h"
-#include <algorithm>
+#include "SaveSystem.h"
 #include <iomanip>
 #include <sstream>
 #include <string>
-#include <vector>
 
-namespace {
-    struct ScoreEntry {
-        int score;
-        int maxTile;
-        std::string date;
-    };
-
-    std::vector<ScoreEntry> loadScores() {
-        return {
-            { 5120, 512, "2026-12-08" },
-            { 12840, 2048, "2026-12-10" },
-            { 2400, 256, "2026-12-07" },
-            { 9860, 1024, "2026-12-09" },
-            { 760, 128, "2026-12-06" }
-        };
-    }
-}
 
 cocos2d::Scene* LeaderboardScene::createScene() {
     return LeaderboardScene::create();
@@ -42,10 +24,7 @@ bool LeaderboardScene::init() {
     title->setPosition(centerX, origin.y + visibleSize.height * 0.85f);
     addChild(title);
 
-    auto scores = loadScores();
-    std::sort(scores.begin(), scores.end(), [](const ScoreEntry& left, const ScoreEntry& right) {
-        return left.score > right.score;
-        });
+    auto scores = core::SaveSystem::loadScores();
 
     if (scores.empty()) {
         auto message = cocos2d::Label::createWithSystemFont("No records yet", "Arial", 24);
