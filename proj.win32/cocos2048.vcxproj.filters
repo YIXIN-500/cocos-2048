@@ -68,4 +68,9 @@
       <Filter>resource</Filter>
     </ResourceCompile>
   </ItemGroup>
+  <ItemGroup>
+    <Media Include="..\Resources\bgm.mp3">
+      <Filter>resource</Filter>
+    </Media>
+  </ItemGroup>
 </Project>
