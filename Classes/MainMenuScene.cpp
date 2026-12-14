@@ -1,6 +1,7 @@
 ﻿#include "MainMenuScene.h"
 #include "HelloWorldScene.h"
 #include "LeaderboardScene.h"
+#include "SaveSystem.h"
 
 
 cocos2d::Scene* MainMenuScene::createScene() {
@@ -30,10 +31,12 @@ bool MainMenuScene::init() {
     addChild(title);
 
     auto newGame = cocos2d::MenuItemLabel::create(newGameLabel, [director](cocos2d::Ref*) {
+        core::SaveSystem::deleteSave();
+
         if (auto scene = HelloWorld::createScene()) {
             director->replaceScene(scene);
         }
-    });
+        });
 
     auto leaderboard = cocos2d::MenuItemLabel::create(leaderboardLabel, [director](cocos2d::Ref*) {
         if (auto scene = LeaderboardScene::createScene()) {
