@@ -6,7 +6,7 @@
 #include <new>
 #include <string>
 
-cocos2d::Scene* ResultScene::createScene(int score, int maxTile) {
+cocos2d::Scene* ResultScene::createScene(int score, int maxTile,const std::string& title) {
     auto scene = new (std::nothrow) ResultScene();
 
     if (!scene) {
@@ -15,6 +15,7 @@ cocos2d::Scene* ResultScene::createScene(int score, int maxTile) {
 
     scene->score_ = score;
     scene->maxTile_ = maxTile;
+    scene->title_ = title;
 
     if (!scene->init()) {
         delete scene;
@@ -41,7 +42,7 @@ bool ResultScene::init() {
     const float buttonHeight = size.height * 0.075f;
 
     auto title = cocos2d::Label::createWithSystemFont(
-        "Game Over", Theme::Font, 56
+        title_, Theme::Font, 56
     );
 
     auto scoreLabel = cocos2d::Label::createWithSystemFont(
