@@ -1,5 +1,6 @@
 ﻿#include "SettingsScene.h"
 #include "MainMenuScene.h"
+#include "Theme.h"
 #include <algorithm>
 #include <string>
 
@@ -12,6 +13,8 @@ bool SettingsScene::init() {
         return false;
     }
 
+    Theme::addBackground(this);
+
     auto director = cocos2d::Director::getInstance();
     auto visibleSize = director->getVisibleSize();
     auto origin = director->getVisibleOrigin();
@@ -22,15 +25,39 @@ bool SettingsScene::init() {
     const float sliderWidth = visibleSize.width * 0.50f;
     const float sliderLeft = centerX - sliderWidth / 2.0f;
 
-    auto title = cocos2d::Label::createWithSystemFont("Settings", "Arial", 48);
-    auto volumeLabel = cocos2d::Label::createWithSystemFont("", "Arial", 28);
-    auto volumeSlider = cocos2d::DrawNode::create();
-    auto fullscreenLabel = cocos2d::Label::createWithSystemFont("", "Arial", 28);
-    auto backLabel = cocos2d::Label::createWithSystemFont("Back", "Arial", 32);
+    auto title = cocos2d::Label::createWithSystemFont(
+        "Settings", Theme::Font, Theme::HeadingSize
+    );
 
-    if (!title || !volumeLabel || !volumeSlider || !fullscreenLabel || !backLabel) {
+    auto volumeLabel = cocos2d::Label::createWithSystemFont(
+        "", Theme::Font, 28
+    );
+
+    auto volumeSlider = cocos2d::DrawNode::create();
+
+    auto fullscreenLabel = cocos2d::Label::createWithSystemFont(
+        "", Theme::Font, 28
+    );
+
+    auto themeLabel = cocos2d::Label::createWithSystemFont(
+        Theme::isPastel() ? "Theme: Pastel" : "Theme: Cinematic",
+        Theme::Font, 28
+    );
+
+    auto backLabel = cocos2d::Label::createWithSystemFont(
+        "Back", Theme::Font, Theme::ButtonSize
+    );
+
+    if (!title || !volumeLabel || !volumeSlider ||
+        !fullscreenLabel || !themeLabel || !backLabel) {
         return false;
     }
+
+    title->setColor(Theme::titleColor());
+    volumeLabel->setColor(Theme::textColor());
+    fullscreenLabel->setColor(Theme::textColor());
+    themeLabel->setColor(Theme::textColor());
+    backLabel->setColor(Theme::textColor());
 
     title->setPosition(centerX, origin.y + visibleSize.height * 0.85f);
     addChild(title);
@@ -41,6 +68,7 @@ bool SettingsScene::init() {
 
     auto updateVolume = [=](int value) {
         value = std::max(0, std::min(value, 100));
+
         preferences->setIntegerForKey("volume", value);
         volumeLabel->setString("Volume: " + std::to_string(value) + "%");
 
@@ -52,20 +80,20 @@ bool SettingsScene::init() {
             cocos2d::Vec2(sliderLeft, sliderY),
             cocos2d::Vec2(sliderLeft + sliderWidth, sliderY),
             4.0f,
-            cocos2d::Color4F(0.4f, 0.4f, 0.4f, 1.0f)
+            cocos2d::Color4F(Theme::emptyTileColor())
         );
 
         volumeSlider->drawSegment(
             cocos2d::Vec2(sliderLeft, sliderY),
             cocos2d::Vec2(knobX, sliderY),
             4.0f,
-            cocos2d::Color4F::WHITE
+            cocos2d::Color4F(Theme::titleColor())
         );
 
         volumeSlider->drawDot(
             cocos2d::Vec2(knobX, sliderY),
             10.0f,
-            cocos2d::Color4F::WHITE
+            cocos2d::Color4F(Theme::titleColor())
         );
         };
 
@@ -109,37 +137,56 @@ bool SettingsScene::init() {
         : "Fullscreen: Off"
     );
 
-    auto fullscreen = cocos2d::MenuItemLabel::create(fullscreenLabel, [=](cocos2d::Ref*) {
-        bool enabled = !preferences->getBoolForKey("fullscreen", false);
+    auto fullscreen = cocos2d::MenuItemLabel::create(
+        fullscreenLabel, [=](cocos2d::Ref*) {
+            bool enabled = !preferences->getBoolForKey("fullscreen", false);
 
-        preferences->setBoolForKey("fullscreen", enabled);
+            preferences->setBoolForKey("fullscreen", enabled);
 
-        fullscreenLabel->setString(
-            enabled ? "Fullscreen: On" : "Fullscreen: Off"
-        );
+            fullscreenLabel->setString(
+                enabled ? "Fullscreen: On" : "Fullscreen: Off"
+            );
 
-        preferences->flush();
-        });
-
-    auto back = cocos2d::MenuItemLabel::create(backLabel, [=](cocos2d::Ref*) {
-        preferences->flush();
-
-        if (auto scene = MainMenuScene::createScene()) {
-            director->replaceScene(scene);
+            preferences->flush();
         }
-        });
+    );
 
-    if (!fullscreen || !back) {
+    auto themeOption = cocos2d::MenuItemLabel::create(
+        themeLabel, [director](cocos2d::Ref*) {
+            Theme::setPastel(!Theme::isPastel());
+
+            if (auto scene = SettingsScene::createScene()) {
+                director->replaceScene(scene);
+            }
+        }
+    );
+
+    auto back = cocos2d::MenuItemLabel::create(
+        backLabel, [=](cocos2d::Ref*) {
+            preferences->flush();
+
+            if (auto scene = MainMenuScene::createScene()) {
+                director->replaceScene(scene);
+            }
+        }
+    );
+
+    if (!fullscreen || !themeOption || !back) {
         return false;
     }
 
-    auto menu = cocos2d::Menu::create(fullscreen, back, nullptr);
+    auto menu = cocos2d::Menu::create(
+        fullscreen,
+        themeOption,
+        back,
+        nullptr
+    );
 
     if (!menu) {
         return false;
     }
 
-    menu->alignItemsVerticallyWithPadding(32.0f);
+    menu->alignItemsVerticallyWithPadding(18.0f);
     menu->setPosition(centerX, origin.y + visibleSize.height * 0.30f);
     addChild(menu);
 

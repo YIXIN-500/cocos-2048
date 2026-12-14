@@ -26,32 +26,57 @@
 #include "SimpleAudioEngine.h"
 #include "MainMenuScene.h"
 #include "SaveSystem.h"
+#include "Theme.h"
 
 USING_NS_CC;
 
 namespace {
     // 方块背景色（规则书 8.4）
     cocos2d::Color4B tileColor(int v) {
+        if (Theme::isPastel()) {
+            switch (v) {
+            case 2:    return cocos2d::Color4B(247, 219, 231, 255);
+            case 4:    return cocos2d::Color4B(224, 212, 244, 255);
+            case 8:    return cocos2d::Color4B(204, 232, 225, 255);
+            case 16:   return cocos2d::Color4B(248, 220, 183, 255);
+            case 32:   return cocos2d::Color4B(168, 200, 232, 255);
+            case 64:   return cocos2d::Color4B(204, 172, 217, 255);
+            case 128:  return cocos2d::Color4B(230, 161, 183, 255);
+            case 256:  return cocos2d::Color4B(158, 131, 196, 255);
+            case 512:  return cocos2d::Color4B(130, 181, 165, 255);
+            case 1024: return cocos2d::Color4B(237, 179, 143, 255);
+            case 2048: return cocos2d::Color4B(119, 88, 162, 255);
+            default:   return cocos2d::Color4B(89, 71, 99, 255);
+            }
+        }
+
         switch (v) {
-        case 2:    return cocos2d::Color4B(238, 228, 218, 255);
-        case 4:    return cocos2d::Color4B(237, 224, 200, 255);
-        case 8:    return cocos2d::Color4B(242, 177, 121, 255);
-        case 16:   return cocos2d::Color4B(245, 149, 99, 255);
-        case 32:   return cocos2d::Color4B(246, 124, 95, 255);
-        case 64:   return cocos2d::Color4B(246, 94, 59, 255);
-        case 128:  return cocos2d::Color4B(237, 207, 114, 255);
-        case 256:  return cocos2d::Color4B(245, 170, 70, 255);
-        case 512:  return cocos2d::Color4B(238, 100, 75, 255);
-        case 1024: return cocos2d::Color4B(190, 90, 160, 255);
-        case 2048: return cocos2d::Color4B(95, 140, 220, 255);
-        default:   return cocos2d::Color4B(60, 58, 50, 255);
+        case 2:    return cocos2d::Color4B(152, 47, 35, 255);
+        case 4:    return cocos2d::Color4B(Theme::DeepTeal);
+        case 8:    return cocos2d::Color4B(185, 96, 37, 255);
+        case 16:   return cocos2d::Color4B(138, 98, 69, 255);
+        case 32:   return cocos2d::Color4B(Theme::CyanTeal);
+        case 64:   return cocos2d::Color4B(Theme::CrimsonRed);
+        case 128:  return cocos2d::Color4B(195, 52, 3, 255);
+        case 256:  return cocos2d::Color4B(Theme::AmberOrange);
+        case 512:  return cocos2d::Color4B(255, 171, 70, 255);
+        case 1024: return cocos2d::Color4B(255, 207, 131, 255);
+        case 2048: return cocos2d::Color4B(255, 228, 181, 255);
+        default:   return cocos2d::Color4B(255, 240, 210, 255);
         }
     }
 
     // 文字色：2 和 4 用深灰，其余白色
     cocos2d::Color3B tileTextColor(int v) {
-        return (v <= 4) ? cocos2d::Color3B(119, 110, 101)
-            : cocos2d::Color3B(255, 255, 255);
+        if (Theme::isPastel()) {
+            return v >= 2048
+                ? cocos2d::Color3B::WHITE
+                : cocos2d::Color3B(53, 40, 63);
+        }
+
+        return v >= 256
+            ? Theme::DarkUmber
+            : Theme::Text;
     }
 
     // 字号：位数越多越小，防止超出格子
@@ -85,6 +110,8 @@ bool HelloWorld::init()
         return false;
     }
 
+    Theme::addBackground(this);
+
     //随机棋盘生成
     int cells[4][4] = {};
     int score = 0;
@@ -107,7 +134,7 @@ bool HelloWorld::init()
     scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 30);
     scoreLabel_->setAnchorPoint(Vec2(0, 0.5));
     scoreLabel_->setPosition(Vec2(40, 615));
-    scoreLabel_->setColor(Color3B(255, 255, 255));
+    scoreLabel_->setColor(Theme::textColor());
     this->addChild(scoreLabel_);
 
     //游戏结束显示
@@ -119,16 +146,16 @@ bool HelloWorld::init()
 
     // 挑战模式信息栏（目标 / 剩余步数）
     infoLabel_ = Label::createWithSystemFont("", "Arial", 24);
-    infoLabel_->setAnchorPoint(Vec2(1, 0.5));      // 右对齐
+    infoLabel_->setAnchorPoint(Vec2(1, 0.5));
     infoLabel_->setPosition(Vec2(920, 615));
-    infoLabel_->setColor(Color3B(255, 255, 255));
+    infoLabel_->setColor(Theme::textColor());
     this->addChild(infoLabel_);
 
     // 撤销提示
     undoLabel_ = Label::createWithSystemFont("UNDO: 0", "Arial", 24);
     undoLabel_->setAnchorPoint(Vec2(0, 0.5));
     undoLabel_->setPosition(Vec2(40, 580));
-    undoLabel_->setColor(Color3B(255, 255, 255));
+    undoLabel_->setColor(Theme::textColor());
     this->addChild(undoLabel_);
 
     rebuildBoard();
@@ -241,7 +268,7 @@ void HelloWorld::rebuildBoard() {
             float y = 90 + (3 - r) * 120;
 
             // 底色格（所有格子都画）
-            auto bg = LayerColor::create(Color4B(205, 193, 180, 255), 110, 110);
+            auto bg = LayerColor::create(Color4B(Theme::emptyTileColor()), 110, 110);           
             bg->setPosition(Vec2(x, y));
             boardNode_->addChild(bg);
 
@@ -256,7 +283,7 @@ void HelloWorld::rebuildBoard() {
             // 数字：字号随位数变，颜色按底色选
             auto num = Label::createWithSystemFont(std::to_string(v), "Arial", tileFontSize(v));
             num->setPosition(Vec2(55, 55));
-            num->setColor(Color3B(119, 110, 101));
+            num->setColor(tileTextColor(v));
             tile->addChild(num);
         }
     }

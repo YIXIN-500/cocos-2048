@@ -1,6 +1,7 @@
 ﻿#include "ChallengeSelectScene.h"
 #include "MainMenuScene.h"
 #include "HelloWorldScene.h"
+#include "Theme.h"
 #include <string>
 
 namespace {
@@ -29,17 +30,22 @@ bool ChallengeSelectScene::init() {
         return false;
     }
 
+    Theme::addBackground(this);
+
     auto director = cocos2d::Director::getInstance();
     const auto visibleSize = director->getVisibleSize();
     const auto origin = director->getVisibleOrigin();
     const float centerX = origin.x + visibleSize.width / 2.0f;
 
-    auto title = cocos2d::Label::createWithSystemFont("Challenge", "Arial", 48);
+    auto title = cocos2d::Label::createWithSystemFont(
+        "Challenge", Theme::Font, Theme::HeadingSize
+    );
 
     if (!title) {
         return false;
     }
 
+    title->setColor(Theme::titleColor());
     title->setPosition(centerX, origin.y + visibleSize.height * 0.85f);
     addChild(title);
 
@@ -57,17 +63,23 @@ bool ChallengeSelectScene::init() {
             "\nTarget: " + std::to_string(level.target) +
             " | Moves: " + std::to_string(level.moves);
 
-        auto label = cocos2d::Label::createWithSystemFont(levelText, "Arial", 28);
+        auto label = cocos2d::Label::createWithSystemFont(
+            levelText, Theme::Font, 28
+        );
 
         if (!label) {
             return false;
         }
 
-        auto item = cocos2d::MenuItemLabel::create(label, [director, levelId = level.id](cocos2d::Ref*) {
-            if (auto scene = HelloWorld::createChallengeScene(levelId)) {
-                director->replaceScene(scene);
+        label->setColor(Theme::textColor());
+
+        auto item = cocos2d::MenuItemLabel::create(
+            label, [director, levelId = level.id](cocos2d::Ref*) {
+                if (auto scene = HelloWorld::createChallengeScene(levelId)) {
+                    director->replaceScene(scene);
+                }
             }
-            });
+        );
 
         if (!item) {
             return false;
@@ -76,17 +88,23 @@ bool ChallengeSelectScene::init() {
         menu->addChild(item);
     }
 
-    auto backLabel = cocos2d::Label::createWithSystemFont("Back", "Arial", 32);
+    auto backLabel = cocos2d::Label::createWithSystemFont(
+        "Back", Theme::Font, Theme::ButtonSize
+    );
 
     if (!backLabel) {
         return false;
     }
 
-    auto back = cocos2d::MenuItemLabel::create(backLabel, [director](cocos2d::Ref*) {
-        if (auto scene = MainMenuScene::createScene()) {
-            director->replaceScene(scene);
+    backLabel->setColor(Theme::textColor());
+
+    auto back = cocos2d::MenuItemLabel::create(
+        backLabel, [director](cocos2d::Ref*) {
+            if (auto scene = MainMenuScene::createScene()) {
+                director->replaceScene(scene);
+            }
         }
-        });
+    );
 
     if (!back) {
         return false;

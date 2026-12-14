@@ -1,12 +1,14 @@
 ﻿#include "ResultScene.h"
 #include "HelloWorldScene.h"
 #include "MainMenuScene.h"
+#include "Theme.h"
 
 #include <new>
 #include <string>
 
 cocos2d::Scene* ResultScene::createScene(int score, int maxTile) {
     auto scene = new (std::nothrow) ResultScene();
+
     if (!scene) {
         return nullptr;
     }
@@ -28,42 +30,58 @@ bool ResultScene::init() {
         return false;
     }
 
+    Theme::addBackground(this);
+
     auto director = cocos2d::Director::getInstance();
     const auto size = director->getVisibleSize();
     const auto origin = director->getVisibleOrigin();
     const float centerX = origin.x + size.width / 2.0f;
 
-    auto title = cocos2d::Label::createWithSystemFont("Game Over", "Arial", 56);
-    auto scoreLabel = cocos2d::Label::createWithSystemFont(
-        "Score: " + std::to_string(score_), "Arial", 36
-    );
-    auto tileLabel = cocos2d::Label::createWithSystemFont(
-        "Max tile: " + std::to_string(maxTile_), "Arial", 36
-    );
-    auto playAgainLabel = cocos2d::Label::createWithSystemFont("Play Again", "Arial", 28);
-    auto mainMenuLabel = cocos2d::Label::createWithSystemFont("Main Menu", "Arial", 28);
+    const float buttonWidth = size.width * 0.50f;
+    const float buttonHeight = size.height * 0.075f;
 
-    if (!title || !scoreLabel || !tileLabel || !playAgainLabel || !mainMenuLabel) {
+    auto title = cocos2d::Label::createWithSystemFont(
+        "Game Over", Theme::Font, 56
+    );
+
+    auto scoreLabel = cocos2d::Label::createWithSystemFont(
+        "Score: " + std::to_string(score_), Theme::Font, 36
+    );
+
+    auto tileLabel = cocos2d::Label::createWithSystemFont(
+        "Max tile: " + std::to_string(maxTile_), Theme::Font, 36
+    );
+
+    if (!title || !scoreLabel || !tileLabel) {
         return false;
     }
 
-    auto playAgain = cocos2d::MenuItemLabel::create(playAgainLabel, [director](cocos2d::Ref*) {
-        if (auto scene = HelloWorld::createScene()) {
-            director->replaceScene(scene);
-        }
-        });
+    title->setColor(Theme::titleColor());
+    scoreLabel->setColor(Theme::textColor());
+    tileLabel->setColor(Theme::textColor());
 
-    auto mainMenu = cocos2d::MenuItemLabel::create(mainMenuLabel, [director](cocos2d::Ref*) {
-        if (auto scene = MainMenuScene::createScene()) {
-            director->replaceScene(scene);
+    auto playAgain = Theme::createButton(
+        "PLAY AGAIN", buttonWidth, buttonHeight, [director](cocos2d::Ref*) {
+            if (auto scene = HelloWorld::createScene()) {
+                director->replaceScene(scene);
+            }
+        }, true
+    );
+
+    auto mainMenu = Theme::createButton(
+        "MAIN MENU", buttonWidth, buttonHeight, [director](cocos2d::Ref*) {
+            if (auto scene = MainMenuScene::createScene()) {
+                director->replaceScene(scene);
+            }
         }
-        });
+    );
 
     if (!playAgain || !mainMenu) {
         return false;
     }
 
     auto menu = cocos2d::Menu::create(playAgain, mainMenu, nullptr);
+
     if (!menu) {
         return false;
     }
@@ -71,6 +89,7 @@ bool ResultScene::init() {
     title->setPosition(centerX, origin.y + size.height * 0.80f);
     scoreLabel->setPosition(centerX, origin.y + size.height * 0.60f);
     tileLabel->setPosition(centerX, origin.y + size.height * 0.50f);
+
     addChild(title);
     addChild(scoreLabel);
     addChild(tileLabel);
