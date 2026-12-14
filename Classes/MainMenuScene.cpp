@@ -2,6 +2,7 @@
 #include "HelloWorldScene.h"
 #include "LeaderboardScene.h"
 #include "SaveSystem.h"
+#include "ChallengeSelectScene.h"
 
 cocos2d::Scene* MainMenuScene::createScene() {
     return MainMenuScene::create();
@@ -21,13 +22,12 @@ bool MainMenuScene::init() {
     auto continueLabel = cocos2d::Label::createWithSystemFont("Continue", "Arial", 32);
     auto newGameLabel = cocos2d::Label::createWithSystemFont("New Game", "Arial", 32);
     auto challengeLabel = cocos2d::Label::createWithSystemFont("Challenge", "Arial", 32);
-    auto customModeLabel = cocos2d::Label::createWithSystemFont("Custom Mode", "Arial", 32);
     auto leaderboardLabel = cocos2d::Label::createWithSystemFont("Leaderboard", "Arial", 32);
     auto settingsLabel = cocos2d::Label::createWithSystemFont("Settings", "Arial", 32);
     auto quitLabel = cocos2d::Label::createWithSystemFont("Quit", "Arial", 32);
 
     if (!title || !continueLabel || !newGameLabel || !challengeLabel ||
-        !customModeLabel || !leaderboardLabel || !settingsLabel || !quitLabel) {
+        !leaderboardLabel || !settingsLabel || !quitLabel) {
         return false;
     }
 
@@ -48,8 +48,11 @@ bool MainMenuScene::init() {
         }
         });
 
-    auto challenge = cocos2d::MenuItemLabel::create(challengeLabel);
-    auto customMode = cocos2d::MenuItemLabel::create(customModeLabel);
+    auto challenge = cocos2d::MenuItemLabel::create(challengeLabel, [director](cocos2d::Ref*) {
+        if (auto scene = ChallengeSelectScene::createScene()) {
+            director->replaceScene(scene);
+        }
+        });
 
     auto leaderboard = cocos2d::MenuItemLabel::create(leaderboardLabel, [director](cocos2d::Ref*) {
         if (auto scene = LeaderboardScene::createScene()) {
@@ -63,21 +66,18 @@ bool MainMenuScene::init() {
         director->end();
         });
 
-    if (!continueGame || !newGame || !challenge || !customMode ||
+    if (!continueGame || !newGame || !challenge ||
         !leaderboard || !settings || !quit) {
         return false;
     }
 
     continueGame->setEnabled(core::SaveSystem::hasSave());
-    challenge->setEnabled(false);
-    customMode->setEnabled(false);
     settings->setEnabled(false);
 
     auto menu = cocos2d::Menu::create(
         continueGame,
         newGame,
         challenge,
-        customMode,
         leaderboard,
         settings,
         quit,
