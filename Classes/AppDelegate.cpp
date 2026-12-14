@@ -25,8 +25,8 @@
 #include "AppDelegate.h"
 #include "MainMenuScene.h"
 
-// #define USE_AUDIO_ENGINE 1
-// #define USE_SIMPLE_AUDIO_ENGINE 1
+//#define USE_AUDIO_ENGINE 1
+#define USE_SIMPLE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE && USE_SIMPLE_AUDIO_ENGINE
 #error "Don't use AudioEngine and SimpleAudioEngine at the same time. Please just select one in your game!"
@@ -117,6 +117,12 @@ bool AppDelegate::applicationDidFinishLaunching() {
 
     register_all_packages();
 
+    // ===== 背景音乐 =====
+    float bgmVolume = cocos2d::UserDefault::getInstance()->getFloatForKey("bgmVolume", 0.7f);
+    CocosDenshion::SimpleAudioEngine::getInstance()->setBackgroundMusicVolume(bgmVolume);
+    CocosDenshion::SimpleAudioEngine::getInstance()->playBackgroundMusic("bgm.mp3", true);
+    // ===== 背景音乐结束 =====
+    
     // create a scene. it's an autorelease object
     auto scene = MainMenuScene::createScene();
 
