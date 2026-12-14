@@ -104,9 +104,10 @@ bool HelloWorld::init()
     this->addChild(boardNode_);
 
     //分数字段显示
-    scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 40);
-    scoreLabel_->setPosition(Vec2(180, 600));
-    scoreLabel_->setColor(Color3B(60, 50, 40));
+    scoreLabel_ = Label::createWithSystemFont("SCORE: 0", "Arial", 30);
+    scoreLabel_->setAnchorPoint(Vec2(0, 0.5));
+    scoreLabel_->setPosition(Vec2(40, 615));
+    scoreLabel_->setColor(Color3B(255, 255, 255));
     this->addChild(scoreLabel_);
 
     //游戏结束显示
@@ -117,15 +118,17 @@ bool HelloWorld::init()
     this->addChild(gameOverLabel_);
 
     // 挑战模式信息栏（目标 / 剩余步数）
-    infoLabel_ = Label::createWithSystemFont("", "Arial", 30);
-    infoLabel_->setPosition(Vec2(700, 600));
-    infoLabel_->setColor(Color3B(80, 70, 60));
+    infoLabel_ = Label::createWithSystemFont("", "Arial", 24);
+    infoLabel_->setAnchorPoint(Vec2(1, 0.5));      // 右对齐
+    infoLabel_->setPosition(Vec2(920, 615));
+    infoLabel_->setColor(Color3B(255, 255, 255));
     this->addChild(infoLabel_);
 
     // 撤销提示
-    undoLabel_ = Label::createWithSystemFont("UNDO: 0", "Arial", 30);
-    undoLabel_->setPosition(Vec2(480, 600));
-    undoLabel_->setColor(Color3B(60, 50, 40));
+    undoLabel_ = Label::createWithSystemFont("UNDO: 0", "Arial", 24);
+    undoLabel_->setAnchorPoint(Vec2(0, 0.5));
+    undoLabel_->setPosition(Vec2(40, 580));
+    undoLabel_->setColor(Color3B(255, 255, 255));
     this->addChild(undoLabel_);
 
     rebuildBoard();
