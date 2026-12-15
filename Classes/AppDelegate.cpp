@@ -118,9 +118,9 @@ bool AppDelegate::applicationDidFinishLaunching() {
     register_all_packages();
 
     // ===== 背景音乐 =====
-    float bgmVolume = cocos2d::UserDefault::getInstance()->getFloatForKey("bgmVolume", 0.7f);
+    float bgmVolume = cocos2d::UserDefault::getInstance()->getFloatForKey("bgmVolume", 0.4f);
     CocosDenshion::SimpleAudioEngine::getInstance()->setBackgroundMusicVolume(bgmVolume);
-    CocosDenshion::SimpleAudioEngine::getInstance()->playBackgroundMusic("bgm.mp3", true);
+    CocosDenshion::SimpleAudioEngine::getInstance()->playBackgroundMusic("bgm_v1.mp3", true);
     // ===== 背景音乐结束 =====
     
     // create a scene. it's an autorelease object
