@@ -36,7 +36,7 @@
     <ClCompile Include="..\Classes\SaveSystem.cpp">
       <Filter>src</Filter>
     </ClCompile>
-       <ClCompile Include="..\Classes\ChallengeSelectScene.cpp">
+    <ClCompile Include="..\Classes\ChallengeSelectScene.cpp">
       <Filter>src</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\SettingsScene.cpp">
@@ -81,7 +81,7 @@
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Media Include="..\Resources\bgm.mp3">
+    <Media Include="..\Resources\bgm_v1.mp3">
       <Filter>resource</Filter>
     </Media>
   </ItemGroup>
