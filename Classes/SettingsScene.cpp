@@ -3,6 +3,7 @@
 #include "Theme.h"
 #include <algorithm>
 #include <string>
+#include "GameAudio.h"
 
 cocos2d::Scene* SettingsScene::createScene() {
     return SettingsScene::create();
@@ -70,6 +71,9 @@ bool SettingsScene::init() {
         value = std::max(0, std::min(value, 100));
 
         preferences->setIntegerForKey("volume", value);
+
+        GameAudio::setVolume(value / 100.0f);
+
         volumeLabel->setString("Volume: " + std::to_string(value) + "%");
 
         float knobX = sliderLeft + sliderWidth * value / 100.0f;
@@ -127,6 +131,10 @@ bool SettingsScene::init() {
         updateVolume(static_cast<int>(
             (touch->getLocation().x - sliderLeft) / sliderWidth * 100.0f
             ));
+        };
+
+    listener->onTouchEnded = [preferences](cocos2d::Touch*, cocos2d::Event*) {
+        preferences->flush();
         };
 
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(listener, this);
