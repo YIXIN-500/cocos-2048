@@ -205,12 +205,18 @@ bool HelloWorld::init()
         if (code == EventKeyboard::KeyCode::KEY_SPACE) {
             int s = 0;
             if (board_.undo(s)) {
-                int cells[4][4];
-                for (int r = 0; r < 4; ++r)
-                    for (int c = 0; c < 4; ++c)
-                        cells[r][c] = board_.at(r, c);
-                core::SaveSystem::saveGame(cells, board_.score(), false);
+                if (mode_ != 0) {
+                    ++movesLeft_;
+                }
 
+                if (mode_ == 0) {
+                    int cells[4][4];
+                    for (int r = 0; r < 4; ++r)
+                        for (int c = 0; c < 4; ++c)
+                            cells[r][c] = board_.at(r, c);
+                    core::SaveSystem::saveGame(cells, board_.score(), false);
+                }
+                
                 rebuildBoard();
             }
             return;
