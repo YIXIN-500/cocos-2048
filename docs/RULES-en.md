@@ -1,7 +1,7 @@
-# 2048 · Rules Specification v1.0
+# 2048 · Rules Specification v1.1
 
 > **Project:** 2048 (`cocos-2048`) · Programming Paradigms, Final Project 2026 · Topic 1
-> **Version:** v1.0 ｜ **Date:** 2026-12-05
+> **Version:** v1.1 ｜ **Date:** 2026-12-18
 >
 > **This document is the single source of truth for the game logic.**
 > If the code and this document disagree, this document wins.
@@ -157,10 +157,9 @@ If the board is **identical before and after** the move, the move is invalid:
 
 ### 4.1 Reaching 2048
 
-- The first time a tile with value **≥ 2048** appears → show a dialog:
-  "You reached 2048! Continue / Finish"
-- "Continue" → keep playing, **do not show the dialog again this run**
-- "Finish" → go to the results screen, submit the score to the leaderboard
+- The first time a tile with value **≥ 2048** appears, **no dialog is shown**; the game continues normally
+- 2048 is only a high-score target; the game ends only when no move is possible (see 4.2)
+- Reaching 2048 does not finish the run and is not submitted to the leaderboard
 
 ### 4.2 Game over
 
@@ -281,7 +280,7 @@ std::mt19937 rng(challenge.seed);   // seed comes from the level definition
 |---|---|
 | `cells` | full 4×4 board (`0` = empty) |
 | `score` | current score |
-| `reached2048` | whether the 2048 dialog was already shown |
+| `reached2048` | reserved field (always `false`; triggers nothing) |
 | `mode` | classic / challenge (challenge also stores level id and moves left) |
 
 ### 6.2 When to save
@@ -328,7 +327,7 @@ std::string path = cocos2d::FileUtils::getInstance()->getWritablePath() + "save_
 
 ### 7.2 When to record
 
-- **Only when the run ends properly** (after reaching 2048 and choosing Finish, or when no moves remain)
+- **Only when the run ends properly** (when no moves remain)
 - **Unfinished / abandoned runs are never recorded**
 
 ### 7.3 Rules
@@ -465,8 +464,8 @@ Text is white for values ≥ 8, dark grey for 2 and 4.
 | 3 | A tile trying to merge twice in one move | **forbidden** (the `++i` skip) |
 | 4 | Spawning with no empty cell | spawn nothing |
 | 5 | Board is full but a merge is still possible | **game continues** |
-| 6 | Playing on after reaching 2048 | dialog not shown again |
-| 7 | Finishing right after reaching 2048 | score goes to the leaderboard |
+| 6 | Reaching 2048 | no dialog, no finish; game continues |
+| 7 | Playing on after reaching 2048 until no moves remain | only then the score goes to the leaderboard |
 | 8 | Challenge: moves exhausted but target already reached | **success** (target wins) |
 | 9 | Challenge: same moves | identical result required |
 | 10 | Corrupted save file | treat as no save, never crash |
@@ -483,7 +482,7 @@ Text is white for values ≥ 8, dark grey for 2 and 4.
 | Initial tiles | 2 |
 | Tiles per spawn | 1 |
 | Spawn probability (2 / 4) | 90% / 10% |
-| Win threshold | 2048 |
+| 2048 target | 2048 (high-score target only; no dialog, no finish) |
 | Leaderboard capacity | 10 |
 | Level 1: target / moves / seed | 128 / 30 / 1001 |
 | Level 2: target / moves / seed | 512 / 50 / 2002 |
@@ -505,7 +504,7 @@ T9   Invalid move: returns false, no spawn, no score
 T10  After a valid move: empty cells decrease by 1
 T11  Game over: full board, no merges -> canMove() == false
 T12  Not over: full board but a horizontal pair exists -> canMove() == true
-T13  Reaching 2048: hasReached(2048) == true
+T13  Target check: a 2048 tile appears -> hasReached(2048) == true (used by challenge mode)
 T14  Spawn probability: out of 1000 spawns, ~90% are 2
 T15  Challenge determinism: same level + same moves -> identical board
 T16  Save round-trip: reload -> same board and score
@@ -547,3 +546,4 @@ T20  Challenge: moves exhausted but target reached -> success
 | Version | Date | Change |
 |---|---|---|
 | v1.0 | 2026-12-05 | Initial version: board / movement / merging / scoring / spawning / game over / challenge / save / leaderboard / UI / tests |
+| v1.1 | 2026-12-18 | Removed the "Reaching 2048" dialog: play continues, no prompt, no finish |
