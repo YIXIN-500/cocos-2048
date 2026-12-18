@@ -74,6 +74,12 @@
     <ClInclude Include="..\Classes\SettingsScene.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\GameAudio.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Theme.h">
+      <Filter>src</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="game.rc">
@@ -82,6 +88,9 @@
   </ItemGroup>
   <ItemGroup>
     <Media Include="..\Resources\bgm_v1.mp3">
+      <Filter>resource</Filter>
+    </Media>
+    <Media Include="..\Resources\bgm_egg.mp3">
       <Filter>resource</Filter>
     </Media>
   </ItemGroup>
