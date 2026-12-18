@@ -5,6 +5,16 @@
 #include <string>
 #include "GameAudio.h"
 
+namespace {
+    const std::string kSecret = "2048";              // 密码
+    const char* const kDefaultMusic = "bgm_v1.mp3";  // 默认 BGM
+    const char* const kEggMusic = "bgm_egg.mp3";     // 彩蛋 BGM
+
+    std::string s_input;        // 密码缓冲
+    bool s_unlocked = false;    // 本次运行是否已解锁
+    bool s_eggPlaying = false;  // 当前是否在放彩蛋 BGM
+}
+
 cocos2d::Scene* SettingsScene::createScene() {
     return SettingsScene::create();
 }
@@ -198,5 +208,85 @@ bool SettingsScene::init() {
     menu->setPosition(centerX, origin.y + visibleSize.height * 0.30f);
     addChild(menu);
 
+    // ===== 彩蛋 =====
+    s_input.clear();
+
+    auto eggLabel = cocos2d::Label::createWithSystemFont(
+        s_eggPlaying ? "Stop Egg" : "Play Egg",
+        Theme::Font, Theme::ButtonSize
+    );
+    if (!eggLabel) {
+        return false;
+    }
+    eggLabel->setColor(Theme::textColor());
+
+    eggItem_ = cocos2d::MenuItemLabel::create(
+        eggLabel, [this](cocos2d::Ref*) { toggleEgg(); }
+    );
+    if (!eggItem_) {
+        return false;
+    }
+    eggItem_->setVisible(s_unlocked);
+
+    auto eggMenu = cocos2d::Menu::create(eggItem_, nullptr);
+    if (!eggMenu) {
+        return false;
+    }
+    eggMenu->setPosition(centerX, origin.y + visibleSize.height * 0.16f);
+    addChild(eggMenu);
+
+    auto keyListener = cocos2d::EventListenerKeyboard::create();
+    keyListener->onKeyPressed = [this](cocos2d::EventKeyboard::KeyCode code,
+        cocos2d::Event*) {
+            if (s_unlocked) {
+                return;                     // 已解锁，不再响应
+            }
+
+            char ch = 0;
+            if (code >= cocos2d::EventKeyboard::KeyCode::KEY_0 &&
+                code <= cocos2d::EventKeyboard::KeyCode::KEY_9) {
+                ch = '0' + (static_cast<int>(code)
+                    - static_cast<int>(cocos2d::EventKeyboard::KeyCode::KEY_0));
+            }
+            if (ch == 0) {
+                return;
+            }
+
+            s_input += ch;
+            if (s_input.size() > kSecret.size()) {
+                s_input.erase(0, s_input.size() - kSecret.size());
+            }
+
+            if (s_input == kSecret) {
+                s_input.clear();
+                s_unlocked = true;
+                eggItem_->setVisible(true);
+            }
+        };
+    getEventDispatcher()->addEventListenerWithSceneGraphPriority(keyListener, this);
+
+
     return true;
+}
+
+void SettingsScene::toggleEgg() {
+    if (!s_unlocked) {
+        return;
+    }
+
+    int volume = cocos2d::UserDefault::getInstance()->getIntegerForKey("volume", 50);
+    float v = volume / 100.0f;
+
+    auto label = static_cast<cocos2d::Label*>(eggItem_->getLabel());
+
+    if (s_eggPlaying) {
+        GameAudio::playMusic(kDefaultMusic, v);
+        s_eggPlaying = false;
+        label->setString("Play Egg");
+    }
+    else {
+        GameAudio::playMusic(kEggMusic, v);
+        s_eggPlaying = true;
+        label->setString("Stop Egg");
+    }
 }
