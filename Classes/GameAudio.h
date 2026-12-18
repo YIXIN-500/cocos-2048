@@ -8,11 +8,16 @@ namespace GameAudio {
         return audioId;
     }
 
-    inline void playBackgroundMusic(float volume) {
+    inline void playMusic(const char* file, float volume) {
+        if (backgroundMusicId() != -1) {
+            cocos2d::experimental::AudioEngine::stop(backgroundMusicId());
+        }
         backgroundMusicId() =
-            cocos2d::experimental::AudioEngine::play2d(
-                "bgm_v1.mp3", true, volume
-            );
+            cocos2d::experimental::AudioEngine::play2d(file, true, volume);
+    }
+
+    inline void playBackgroundMusic(float volume) {
+        playMusic("bgm_v1.mp3", volume);
     }
 
     inline void setVolume(float volume) {
