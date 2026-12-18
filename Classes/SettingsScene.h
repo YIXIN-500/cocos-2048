@@ -8,4 +8,8 @@ public:
     virtual bool init() override;
 
     CREATE_FUNC(SettingsScene);
+
+private:
+    cocos2d::MenuItemLabel* eggItem_ = nullptr;
+    void toggleEgg();
 };
