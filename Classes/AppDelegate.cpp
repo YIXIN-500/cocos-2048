@@ -55,11 +55,8 @@ AppDelegate::AppDelegate()
 
 AppDelegate::~AppDelegate()
 {
-#if USE_AUDIO_ENGINE
-    AudioEngine::end();
-#elif USE_SIMPLE_AUDIO_ENGINE
-    SimpleAudioEngine::end();
-#endif
+    // AudioEngine::end() 改到 Director::EVENT_RESET 监听里调用
+        // 这里 Director / Scheduler 已经销毁，不能再调用
 }
 
 // if you want a different context, modify the value of glContextAttrs
@@ -118,6 +115,15 @@ bool AppDelegate::applicationDidFinishLaunching() {
     }
 
     register_all_packages();
+
+    // 退出时在 Scheduler 销毁之前释放 AudioEngine
+    auto resetListener = cocos2d::EventListenerCustom::create(
+        cocos2d::Director::EVENT_RESET,
+        [](cocos2d::EventCustom*) {
+            cocos2d::experimental::AudioEngine::end();
+        });
+    cocos2d::Director::getInstance()->getEventDispatcher()
+        ->addEventListenerWithFixedPriority(resetListener, 1);
 
     // ===== 背景音乐 =====
     int volume = cocos2d::UserDefault::getInstance()
