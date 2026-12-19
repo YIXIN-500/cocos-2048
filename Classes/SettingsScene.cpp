@@ -1,6 +1,7 @@
 ﻿#include "SettingsScene.h"
 #include "MainMenuScene.h"
 #include "Theme.h"
+#include "platform/desktop/CCGLViewImpl-desktop.h"
 #include <algorithm>
 #include <string>
 #include "GameAudio.h"
@@ -149,23 +150,28 @@ bool SettingsScene::init() {
 
     getEventDispatcher()->addEventListenerWithSceneGraphPriority(listener, this);
 
+    auto view = static_cast<cocos2d::GLViewImpl*>(director->getOpenGLView());
+
     fullscreenLabel->setString(
-        preferences->getBoolForKey("fullscreen", false)
-        ? "Fullscreen: On"
-        : "Fullscreen: Off"
+        view->isFullscreen() ? "Fullscreen: On" : "Fullscreen: Off"
     );
 
     auto fullscreen = cocos2d::MenuItemLabel::create(
-        fullscreenLabel, [=](cocos2d::Ref*) {
-            bool enabled = !preferences->getBoolForKey("fullscreen", false);
+        fullscreenLabel, [view, director, preferences](cocos2d::Ref*) {
+            if (view->isFullscreen()) {
+                view->setWindowed(960, 640);
+            }
+            else {
+                view->setFullscreen();
+            }
 
-            preferences->setBoolForKey("fullscreen", enabled);
-
-            fullscreenLabel->setString(
-                enabled ? "Fullscreen: On" : "Fullscreen: Off"
-            );
-
+            preferences->setBoolForKey("fullscreen", view->isFullscreen());
             preferences->flush();
+
+            // Recalculate the Settings layout for the new window size.
+            if (auto scene = SettingsScene::createScene()) {
+                director->replaceScene(scene);
+            }
         }
     );
 
