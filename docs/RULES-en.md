@@ -157,7 +157,8 @@ If the board is **identical before and after** the move, the move is invalid:
 
 ### 4.1 Reaching 2048
 
-- The first time a tile with value **≥ 2048** appears, **no dialog is shown**; the game continues normally
+- The first time a tile with value **≥ 2048** appears, a hint "Congratulations 2048!" is shown to the left of the board
+- No dialog is shown; the game continues normally
 - 2048 is only a high-score target; the game ends only when no move is possible (see 4.2)
 - Reaching 2048 does not finish the run and is not submitted to the leaderboard
 
