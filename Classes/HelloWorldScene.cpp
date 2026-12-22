@@ -192,27 +192,7 @@ bool HelloWorld::init()
             return;
         }
 
-        //模式选择
-        if (code == EventKeyboard::KeyCode::KEY_1) {
-            startChallenge(1);
-            return;
-        }
-        if (code == EventKeyboard::KeyCode::KEY_2) {
-            startChallenge(2);
-            return;
-        }
-        if (code == EventKeyboard::KeyCode::KEY_0) {
-            mode_ = 0;
-            gameover_ = false;
-            board_.reset();
-            reached2048Shown_ = false;
-            if (reachedLabel_) {
-                reachedLabel_->setVisible(false);
-            }
-            gameOverLabel_->setVisible(false);
-            rebuildBoard();
-            return;
-        }
+
         if (code == EventKeyboard::KeyCode::KEY_ESCAPE) {
             cocos2d::Director::getInstance()->replaceScene(
                 MainMenuScene::createScene()
