@@ -31,6 +31,8 @@ private:
     int target_ = 0;                        //目标数字
     cocos2d::Label* infoLabel_ = nullptr;   //“目标128 / 剩余步数 30 步”
     cocos2d::Label* undoLabel_ = nullptr;   //显示可撤销步数
+    cocos2d::Label* reachedLabel_ = nullptr;   // 达成 2048 的提示（棋盘左侧）
+    bool reached2048Shown_ = false;            // 本局是否已提示过
 
     void rebuildBoard();                    //创建格子
     void startChallenge(int level);         //开始挑战模式
