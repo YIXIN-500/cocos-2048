@@ -121,6 +121,7 @@ bool HelloWorld::init()
         // 有存档：恢复
         board_.loadCells(cells);
         board_.loadScore(score);
+        reached2048Shown_ = reached;
     }
     else {
         // 没存档：新开一局
@@ -158,6 +159,13 @@ bool HelloWorld::init()
     undoLabel_->setColor(Theme::textColor());
     this->addChild(undoLabel_);
 
+    // 达成 2048 的提示（棋盘左侧空白处）
+    reachedLabel_ = Label::createWithSystemFont(
+        "Congratulations\n2048!", "Microsoft YaHei", 34);
+    reachedLabel_->setPosition(Vec2(122, 330));
+    reachedLabel_->setColor(Theme::titleColor());
+    reachedLabel_->setVisible(reached2048Shown_);
+    this->addChild(reachedLabel_);
     rebuildBoard();
 
     // 注册键盘监听
@@ -173,6 +181,10 @@ bool HelloWorld::init()
             }
             else {
                 board_.reset();
+                reached2048Shown_ = false;
+                if (reachedLabel_) {
+                    reachedLabel_->setVisible(false);
+                }
                 rebuildBoard();
             }
 
@@ -193,6 +205,10 @@ bool HelloWorld::init()
             mode_ = 0;
             gameover_ = false;
             board_.reset();
+            reached2048Shown_ = false;
+            if (reachedLabel_) {
+                reachedLabel_->setVisible(false);
+            }
             gameOverLabel_->setVisible(false);
             rebuildBoard();
             return;
@@ -210,11 +226,18 @@ bool HelloWorld::init()
                 }
 
                 if (mode_ == 0) {
+                    if (!board_.hasReached(2048)) {
+                        reached2048Shown_ = false;
+                        if (reachedLabel_) {
+                            reachedLabel_->setVisible(false);
+                        }
+                    }
+
                     int cells[4][4];
                     for (int r = 0; r < 4; ++r)
                         for (int c = 0; c < 4; ++c)
                             cells[r][c] = board_.at(r, c);
-                    core::SaveSystem::saveGame(cells, board_.score(), false);
+                    core::SaveSystem::saveGame(cells, board_.score(), reached2048Shown_);
                 }
                 
                 rebuildBoard();
@@ -248,11 +271,19 @@ bool HelloWorld::init()
             }
 
             if (mode_ == 0) {
+                // 首次达成 2048：在棋盘左侧显示提示（不弹窗，游戏继续）
+                if (!reached2048Shown_ && board_.hasReached(2048)) {
+                    reached2048Shown_ = true;
+                    if (reachedLabel_) {
+                        reachedLabel_->setVisible(true);
+                    }
+                }
+
                 int cells[4][4];
                 for (int r = 0; r < 4; ++r)
                     for (int c = 0; c < 4; ++c)
                         cells[r][c] = board_.at(r, c);
-                core::SaveSystem::saveGame(cells, board_.score(), false);
+                core::SaveSystem::saveGame(cells, board_.score(), reached2048Shown_);
             }
             rebuildBoard();
             checkGameState();
@@ -327,6 +358,10 @@ void HelloWorld::startChallenge(int level)
 {
     mode_ = level;
     gameover_ = false;
+    reached2048Shown_ = false;
+    if (reachedLabel_) {
+        reachedLabel_->setVisible(false);
+    }
 
     if (level == 1) {
         int cells[4][4] = {
