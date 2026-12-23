@@ -23,7 +23,6 @@
  ****************************************************************************/
 
 #include "HelloWorldScene.h"
-#include "SimpleAudioEngine.h"
 #include "MainMenuScene.h"
 #include "SaveSystem.h"
 #include "Theme.h"
