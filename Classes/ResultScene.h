@@ -5,7 +5,7 @@
 
 class ResultScene : public cocos2d::Scene {
 public:
-    static cocos2d::Scene* createScene(int score, int maxTile,const std::string& title = "Gameover");
+    static cocos2d::Scene* createScene(int score, int maxTile, const std::string& title = "Game Over");
     bool init() override;
 
 private:
