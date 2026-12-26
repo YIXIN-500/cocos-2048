@@ -160,7 +160,7 @@ bool HelloWorld::init()
 
     // 达成 2048 的提示（棋盘左侧空白处）
     reachedLabel_ = Label::createWithSystemFont(
-        "Congratulations\n2048!", "Microsoft YaHei", 34);
+        "Congratulations\n2048!", "Microsoft YaHei", 24);
     reachedLabel_->setPosition(Vec2(122, 330));
     reachedLabel_->setColor(Theme::titleColor());
     reachedLabel_->setVisible(reached2048Shown_);
